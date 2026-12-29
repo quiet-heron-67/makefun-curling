@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>冰壶大作战 · Curling Clash</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <header id="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">🥌</span>
+      <div>
+        <h1>冰壶大作战</h1>
+        <p class="subtitle">Curling Clash · 8 局决胜</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btn-sound" type="button" aria-pressed="false" title="音效开关">🔊 音效</button>
+      <button id="btn-motion" type="button" aria-pressed="false" title="减少动画">减动效</button>
+      <button id="btn-help" type="button" aria-haspopup="dialog">玩法</button>
+    </div>
+  </header>
+
+  <section id="scoreboard" aria-label="比分牌">
+    <div class="team-card player" id="card-player">
+      <span class="dot red" aria-hidden="true"></span>
+      <span class="team-name">你 · 红队</span>
+      <span class="team-score" id="score-player">0</span>
+      <span class="hammer" id="hammer-player" hidden title="后手优势（锤子）">🔨</span>
+    </div>
+    <div class="end-info">
+      <div id="end-label">第 1 / 8 局</div>
+      <div id="turn-label" role="status" aria-live="polite">你的回合</div>
+      <div id="stones-left" aria-label="本局剩余冰壶"></div>
+    </div>
+    <div class="team-card ai" id="card-ai">
+      <span class="hammer" id="hammer-ai" title="后手优势（锤子）">🔨</span>
+      <span class="team-score" id="score-ai">0</span>
+      <span class="team-name">AI · 黄队</span>
+      <span class="dot yellow" aria-hidden="true"></span>
+    </div>
+  </section>
+
+  <section id="stage">
+    <canvas id="rink" width="720" height="980" tabindex="0" role="application"
+      aria-label="冰壶赛道：从底部投壶区向顶部大本营投壶。拖动瞄准，空格投壶，冰壶滑动时按住扫冰按钮或 S 键扫冰。"></canvas>
+    <div id="banner" hidden role="alert"></div>
+  </section>
+
+  <section id="controls" aria-label="投壶控制">
+    <div class="control-row sliders">
+      <label class="slider-block">
+        <span>瞄准 <output id="aim-out">0°</output></span>
+        <input id="aim" type="range" min="-14" max="14" step="0.1" value="0" aria-label="瞄准角度">
+      </label>
+      <label class="slider-block">
+        <span>力度 <output id="power-out">55%</output></span>
+        <input id="power" type="range" min="5" max="100" step="1" value="55" aria-label="投壶力度">
+      </label>
+      <label class="slider-block">
+        <span>旋向 <output id="spin-out">右旋</output></span>
+        <input id="spin" type="range" min="-100" max="100" step="5" value="45" aria-label="旋转方向与强度">
+      </label>
+    </div>
+    <div class="control-row buttons">
+      <button id="btn-throw" type="button" class="primary">投壶</button>
+      <button id="btn-sweep" type="button" class="sweep" aria-pressed="false" disabled>🧹 按住扫冰</button>
+      <button id="btn-pause" type="button" aria-pressed="false">暂停</button>
+      <button id="btn-restart-end" type="button">重开本局</button>
+      <button id="btn-new-match" type="button">新比赛</button>
+      <label class="difficulty">难度
+        <select id="difficulty" aria-label="AI 难度">
+          <option value="easy">简单</option>
+          <option value="normal" selected>普通</option>
+          <option value="hard">困难</option>
+        </select>
+      </label>
+    </div>
+    <p id="hint" role="status" aria-live="polite">拖动赛道瞄准，或用滑杆微调，然后点「投壶」。冰壶滑行时按住扫冰可让它滑得更远、弯得更少。</p>
+  </section>
+
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <h2 id="help-title">玩法教程</h2>
+    <ol>
+      <li><strong>目标：</strong>共 8 局，每队每局 8 只壶，轮流投向顶部大本营（House）。局末离圆心（Button）最近的队伍得分，得几分看它有几只壶比对方最近的壶更靠近圆心。</li>
+      <li><strong>投壶：</strong>调瞄准、力度、旋向后点投壶。旋向会让冰壶在滑行后段弯曲，瞄准时要预留弯曲量（虚线为预测轨迹）。</li>
+      <li><strong>扫冰：</strong>自己的壶滑行时按住扫冰按钮（或 S 键），摩擦减小、滑得更远、弯曲更少。</li>
+      <li><strong>规则线：</strong>壶必须越过 Hog 线才有效；越过后线或边线出局。前 4 只壶期间，对方在自由防守区（Free Guard Zone，Hog 线到大本营之间）的守卫壶不能被击出，否则守卫壶复位、你的壶被拿掉。</li>
+      <li><strong>后手（Hammer 🔨）：</strong>每局最后一壶的队伍占优势。得分的队伍下一局失去后手；空白局后手不变。8 局打平进入加时局。</li>
+      <li><strong>键盘：</strong>←/→ 瞄准，↑/↓ 力度，Q/E 旋向，空格投壶，S 扫冰，P 暂停。</li>
+    </ol>
+    <button id="btn-help-close" type="button" class="primary">知道了</button>
+  </dialog>
+</main>
+<script src="logic.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

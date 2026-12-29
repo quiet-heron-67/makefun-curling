@@ -1,0 +1,1 @@
+{"description":"Browser curling game for the make.fun bounty: 8 ends, AI opponent, sweeping, full rules.","name":"makefun-curling","private":true,"scripts":{"test":"node --test --test-reporter=tap"},"version":"1.0.0"}
